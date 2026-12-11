@@ -97,3 +97,11 @@ Starting on a path owned by a live daemon must fail closed — the running agent
 ### Stale socket reclaimed
 
 A socket file left by a dead daemon must be removed and rebound — a crash must not wedge future starts.
+
+### Unrelated files preserved
+
+Startup refuses an occupied path when it holds an ordinary file and leaves its contents intact. The stale socket test uses a real Unix socket.
+
+### Concurrent starts have one winner
+
+Two contenders start together on a fresh path. Exactly one must report success while both instances remain alive, even when the race repeats.

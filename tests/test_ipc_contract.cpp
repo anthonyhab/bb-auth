@@ -14,6 +14,11 @@
 #include <QLocalSocket>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QThread>
+
+#include <atomic>
+#include <barrier>
+#include <memory>
 
 namespace bb {
 
@@ -128,6 +133,8 @@ namespace bb {
         void incompleteFrame_disconnectsAfterTimeout();
         void secondStart_onLiveSocket_failsAndKeepsOriginal();
         void start_onStaleSocketFile_succeeds();
+        void start_preservesUnrelatedFiles();
+        void concurrentStart_onlyOneListener();
         void restart_afterStop_succeeds();
     };
 
@@ -227,13 +234,56 @@ namespace bb {
 
         // A dead daemon leaves the socket node behind — the next start must
         // reclaim it rather than refuse forever.
-        QFile stale(socketPath);
-        QVERIFY(stale.open(QIODevice::WriteOnly));
+        QLocalServer stale;
+        const QString original = tempDir.path() + "/original.sock";
+        QVERIFY(stale.listen(original));
+        QVERIFY(QFile::rename(original, socketPath));
         stale.close();
 
         IpcServer server;
         QVERIFY(server.start(socketPath));
         server.stop();
+    }
+
+    // @lat: [[tests#Daemon lifecycle#Unrelated files preserved]]
+    void IpcContractTest::start_preservesUnrelatedFiles() {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QString socketPath = tempDir.path() + "/occupied.sock";
+        QFile file(socketPath);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write("keep"), 4);
+        file.close();
+
+        IpcServer server;
+        QVERIFY(!server.start(socketPath));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), QByteArray("keep"));
+    }
+
+    // @lat: [[tests#Daemon lifecycle#Concurrent starts have one winner]]
+    void IpcContractTest::concurrentStart_onlyOneListener() {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QString socketPath = tempDir.path() + "/race.sock";
+
+        for (int i = 0; i < 16; ++i) {
+            std::barrier gate(2);
+            std::atomic_int winners = 0;
+            auto contender = [&] {
+                IpcServer server;
+                gate.arrive_and_wait();
+                if (server.start(socketPath))
+                    ++winners;
+                // Both attempts must finish before the winner stops listening.
+                gate.arrive_and_wait();
+            };
+            std::unique_ptr<QThread> other(QThread::create(contender));
+            other->start();
+            contender();
+            other->wait();
+            QCOMPARE(winners.load(), 1);
+        }
     }
 
     void IpcContractTest::restart_afterStop_succeeds() {

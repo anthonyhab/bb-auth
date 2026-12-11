@@ -7,7 +7,7 @@ A Qt6 daemon that routes the user's secret (sudo/polkit password, keyring unlock
 The daemon owns the IPC socket, the session lifecycle, and every trust decision; providers are thin UI surfaces that never see routing logic.
 
 - `CAgent` (`src/core/Agent.{hpp,cpp}`) — top-level orchestrator: binds the IPC server, tracks the active provider, eager/on-demand provider launches ([[omarchy-prompt#Resident eager launch]]), fails closed when no trusted provider exists.
-- `IpcServer` (`src/core/ipc/`) — `QLocalServer` with `UserAccessOption` (mode 0600): every peer is a same-UID process, which defines the adversary model in [[provider-trust#Provider trust model]].
+- `IpcServer` (`src/core/ipc/`) — `QLocalServer` with `UserAccessOption` (mode 0600): every peer is a same-UID process, which defines the adversary model in [[provider-trust#Provider trust model]]. A per-path startup lock serializes probing and binding. Only a socket that repeatedly refuses connections and retains its device and inode is reclaimed.
 - `Session` (`src/core/Session.{hpp,cpp}`) + `agent/SessionStore` — a session is one pending secret request; `session.created`/`session.respond`/`session.cancel` flow over the socket per [[protocol#Provider IPC contract]]. Sessions carry a creation timestamp and expire after `SESSION_TTL_MS` (10 min) — the provider-maintenance timer sweeps them via `SessionStore::expiredIds` + `CAgent::closeSession` so an abandoned polkit/pinentry request cannot pin a prompt provider alive forever.
 - `agent/MessageRouter` / `agent/EventRouter` / `agent/EventQueue` — inbound provider messages vs. daemon→provider event delivery. Session events go only to the active provider, never broadcast ([[provider-trust#Event delivery boundary]]).
 
