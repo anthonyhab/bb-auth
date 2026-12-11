@@ -2,14 +2,18 @@
 #include "../../common/Constants.hpp"
 
 #include <QDateTime>
+#include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QLockFile>
 #include <QThread>
 
 #include <algorithm>
 
+#include <cerrno>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <cstring>
 
 namespace bb {
@@ -45,7 +49,15 @@ namespace bb {
     }
 
     bool IpcServer::start(const QString& socketPath) {
-        if (m_server)
+        if (m_server || socketPath.isEmpty())
+            return false;
+
+        // UserAccessOption publishes the socket by rename. Serialize the check
+        // and listen so two starters cannot both publish on the same path.
+        const QString path = QDir::temp().absoluteFilePath(socketPath);
+        QLockFile startupLock(path + ".startup.lock");
+        startupLock.setStaleLockTime(0);
+        if (!startupLock.tryLock())
             return false;
 
         // Remove a stale socket file left by a dead daemon — but probe first:
@@ -53,26 +65,37 @@ namespace bb {
         // and unlinking it would let this instance silently hijack the path
         // while the original agent keeps running orphaned (still registered
         // with polkit). Fail closed instead of stealing the path.
-        if (QFile::exists(socketPath)) {
+        const auto encodedPath = QFile::encodeName(path);
+        struct stat original {};
+        if (::lstat(encodedPath.constData(), &original) == 0) {
+            if (!S_ISSOCK(original.st_mode))
+                return false;
+
             // Retry briefly: a saturated listen backlog can drop an otherwise
             // healthy peer's probe — one refusal is not proof of death.
             for (int attempt = 0; attempt < 3; ++attempt) {
                 QLocalSocket probe;
-                probe.connectToServer(socketPath);
-                if (probe.waitForConnected(250)) {
+                probe.connectToServer(path);
+                if (probe.waitForConnected(250) || probe.error() != QLocalSocket::ConnectionRefusedError) {
                     return false;
                 }
                 if (attempt < 2) {
                     QThread::msleep(50);
                 }
             }
-            QFile::remove(socketPath);
+            // A different entry may have appeared during the probe retries.
+            struct stat current {};
+            if (::lstat(encodedPath.constData(), &current) != 0 || !S_ISSOCK(current.st_mode) ||
+                current.st_dev != original.st_dev || current.st_ino != original.st_ino || !QFile::remove(path))
+                return false;
+        } else if (errno != ENOENT) {
+            return false;
         }
 
         m_server = new QLocalServer(this);
         m_server->setSocketOptions(QLocalServer::UserAccessOption);
 
-        if (!m_server->listen(socketPath)) {
+        if (!m_server->listen(path)) {
             delete m_server;
             m_server = nullptr;
             return false;
