@@ -10,7 +10,7 @@ build:
 install: build
 	cmake --install $(BUILD_DIR)
 
-test:
+test: build
 	ctest --test-dir $(BUILD_DIR) --output-on-failure
 
 check: test
