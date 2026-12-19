@@ -2,6 +2,10 @@
 
 A Qt6 daemon that routes the user's secret (sudo/polkit password, keyring unlock, pinentry PIN) to a trusted UI provider over a same-UID Unix socket, with a built-in Widgets fallback.
 
+## Local checks
+
+`make check` and `make test` configure and build `BUILD_DIR` before running CTest there.
+
 ## Daemon core
 
 The daemon owns the IPC socket, the session lifecycle, and every trust decision; providers are thin UI surfaces that never see routing logic.
