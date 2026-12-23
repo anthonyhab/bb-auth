@@ -69,7 +69,6 @@ class InstallerCase(unittest.TestCase):
             f.write("#!/bin/sh\n")
         os.chmod(path, 0o755)
 
-    # @lat: [[tests#Agent handoff#Installer is idempotent and ownership-bounded]]
     def test_claude_install_idempotent_and_uninstall_restores(self):
         path = self.write(".claude/settings.json", CLAUDE_BEFORE)
         r = self.run_agents("install", "claude")

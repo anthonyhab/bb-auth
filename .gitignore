@@ -54,5 +54,4 @@ compile_commands.json
 .gemini
 .agents
 
-lat.md/.cache/
 __pycache__/

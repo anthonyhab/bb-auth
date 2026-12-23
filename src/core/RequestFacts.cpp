@@ -135,7 +135,6 @@ namespace bb {
         }
     } // namespace
 
-    // @lat: [[agent-intent#Verified request facts]]
     QJsonObject buildRequestFacts(const RequestFactsInput &input) {
         if (!input.caller || !privileged(*input.caller))
             return {};

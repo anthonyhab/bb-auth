@@ -182,7 +182,6 @@ namespace bb::agent {
                                   }}});
         }
 
-        // @lat: [[agent-intent#Post-run annotation]]
         void handlePostEvent(const QString &eventName, const QJsonObject &event) {
             if (eventName == QLatin1String("PostToolUse")) {
                 // auth_admin keeps no authorization, so a still-challenging
@@ -213,7 +212,6 @@ namespace bb::agent {
 
     } // namespace
 
-    // @lat: [[agent-intent#Harness hook channel]]
     int runHook() {
         QJsonParseError     perr{};
         const QJsonDocument doc = QJsonDocument::fromJson(readAllStdin(), &perr);

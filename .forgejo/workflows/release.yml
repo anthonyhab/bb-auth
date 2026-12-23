@@ -19,7 +19,6 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed git cmake qt6-base polkit-qt6 polkit \
             gcr-4 gnome-keyring json-glib python nodejs npm
-          npm install -g lat.md@0.12.2 @fission-ai/openspec@1.13.2
       - name: Checkout
         uses: https://code.forgejo.org/actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -31,7 +30,7 @@ jobs:
           useradd -m builder
           chown -R builder: .
       - name: Full gate on the tagged commit
-        run: su builder -c 'STRICT_DAEMON_SMOKE=1 ./scripts/gate-local.sh && lat check && openspec validate --all'
+        run: su builder -c 'STRICT_DAEMON_SMOKE=1 ./scripts/gate-local.sh'
       - name: Render artifacts
         run: |
           su builder -c 'scripts/release-artifacts.sh "${{ forgejo.ref_name }}" "${{ forgejo.sha }}" dist'

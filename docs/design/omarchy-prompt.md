@@ -1,6 +1,6 @@
 # Omarchy prompt
 
-The omarchy desktop prompt is a daemon-launched quickshell provider — themed by reusing omarchy's design system, trusted by construction via [[provider-trust#Daemon-launch attestation]], and non-resident: it exists only while a session needs it. (ADR 0002; residency made opt-out in 2026-09.)
+The omarchy desktop prompt is a daemon-launched quickshell provider — themed by reusing omarchy's design system, trusted by construction via [Daemon-launch attestation](provider-trust.md#daemon-launch-attestation), and non-resident: it exists only while a session needs it. (ADR 0002; residency made opt-out in 2026-09.)
 
 ## Resident eager launch
 
@@ -17,7 +17,7 @@ A manifest may set `"resident": false` to trade first-prompt latency for footpri
 
 - The omarchy prompt uses this: the second QML engine cost (~190–210 MB resident, measured) only exists for the seconds a prompt is on screen.
 - The prompt-side half lives in `BbPrompt.qml`: `sawSession` + `idleExitTimer` quit once the store drains after having served; `orphanExitTimer` bounds a launch whose session never arrives; losing active status while connected also exits (it could never serve again).
-- Every session launch is a fresh process, so each prompt gets a fresh single-use attestation — non-residency is strictly stronger than residency under [[provider-trust#Daemon-launch attestation]], not weaker.
+- Every session launch is a fresh process, so each prompt gets a fresh single-use attestation — non-residency is strictly stronger than residency under [Daemon-launch attestation](provider-trust.md#daemon-launch-attestation), not weaker.
 - Cost: ~0.5–1.5 s of quickshell cold-start latency per prompt (ADR 0002 chose resident for latency; reversed when the resident footprint was measured).
 
 ## Design system reuse
@@ -32,7 +32,7 @@ The entry `shell/bb-prompt.qml` runs as `quickshell -p <shell-dir>/bb-prompt.qml
 
 The prompt calls `Qt.quit()` when a disconnect follows a successful connect (`everConnected`), and the daemon relaunches a fresh process that attests anew.
 
-- Trust is single-use per launch ([[provider-trust#Daemon-launch attestation]]): a provider that *survived* a socket drop would re-register untrusted and could never become active again.
+- Trust is single-use per launch ([Daemon-launch attestation](provider-trust.md#daemon-launch-attestation)): a provider that *survived* a socket drop would re-register untrusted and could never become active again.
 - The thin wrapper `bin/omarchy-bb-prompt` `exec`s quickshell (no fork) so the recorded pid is the pid that connects; it consumes the daemon's `--socket` arg and forwards it as `BB_AUTH_SOCKET`.
 - The wrapper launches **without `-n`/`--no-duplicate`** so a relaunch is never rejected while the old instance is still exiting.
 - Reconnect-in-place — inherited from the old embedded `PolkitAgent` — is wrong for a daemon-launched provider.

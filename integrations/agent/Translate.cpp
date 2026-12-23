@@ -11,7 +11,6 @@ namespace bb::agent {
         }
     } // namespace
 
-    // @lat: [[agent-intent#Escalation translation]]
     Translation translateArgv(const QString &launcher, const QStringList &args) {
         if (launcher != QLatin1String("sudo") && launcher != QLatin1String("doas")) {
             return {{}, launcher == QLatin1String("pkexec") ? QStringLiteral("already pkexec")
@@ -73,7 +72,6 @@ namespace bb::agent {
         return {argv, notes.join(QStringLiteral("; "))};
     }
 
-    // @lat: [[agent-intent#sudo to pkexec rewrite]]
     QString rewriteCommandLine(const QString &command) {
         static const QRegularExpression leadTok(QStringLiteral("^(\\S+)\\s*"));
         const QString                   trimmed = command.trimmed();

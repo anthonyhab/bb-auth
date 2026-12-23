@@ -121,7 +121,6 @@ namespace bb {
         void ipcAdversarialFrames_handled();
     };
 
-    // @lat: [[tests#Fuzz boundaries#Manifest mutations never crash]]
     void FuzzInputTest::manifestMutationFuzz_neverCrashes() {
         std::mt19937    rng(0xBBAC57);
         const QByteArray base = validManifestJson();
@@ -137,7 +136,6 @@ namespace bb {
         }
     }
 
-    // @lat: [[tests#Fuzz boundaries#Adversarial manifest structures bounded]]
     void FuzzInputTest::manifestAdversarialStructures_bounded() {
         struct Case {
             QByteArray json;
@@ -163,7 +161,6 @@ namespace bb {
         }
     }
 
-    // @lat: [[tests#Fuzz boundaries#Garbage IPC frames never wedge server]]
     void FuzzInputTest::ipcGarbageFrames_serverKeepsServing() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());
@@ -213,7 +210,6 @@ namespace bb {
         }
     }
 
-    // @lat: [[tests#Fuzz boundaries#Adversarial IPC frames handled]]
     void FuzzInputTest::ipcAdversarialFrames_handled() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());

@@ -153,7 +153,6 @@ QString readProcCwd(qint64 pid) {
     return QString::fromUtf8(buf, static_cast<int>(n));
 }
 
-// @lat: [[agent-intent#Intent declaration and correlation]]
 AgentMatch detectAgent(const ProcInfo& proc) {
     // Token-aware matching: a process is a known agent only when an argv token's
     // basename (or the exe/comm name) *is* a known alias — never when a needle

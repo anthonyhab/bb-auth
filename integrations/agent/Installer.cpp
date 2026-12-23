@@ -462,7 +462,6 @@ namespace bb::agent {
 
     } // namespace
 
-    // @lat: [[agent-intent#Harness installer]]
     int runAgents(const QStringList &argv) {
         if (argv.isEmpty() || argv.first() == QLatin1String("-h") || argv.first() == QLatin1String("--help")) {
             (argv.isEmpty() ? writeErr : writeOut)(kUsage);

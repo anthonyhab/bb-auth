@@ -14,7 +14,7 @@ Becoming active requires a launch attestation: when the daemon spawns a provider
 
 - Recorded at launch by `ProviderLauncher` (`src/core/providers/`; `startDetached` → child pid, `/proc` start-time read).
 - Matched single-use by `ProviderTrustStore` (`src/core/agent/`) — start-time defeats pid reuse, and a consumed record can never attest a second registration.
-- The ancestry walk was dropped: only a *direct* pid match is trusted. This is why the omarchy prompt wrapper must `exec` (preserve pid) — see [[omarchy-prompt#Exit on disconnect]].
+- The ancestry walk was dropped: only a *direct* pid match is trusted. This is why the omarchy prompt wrapper must `exec` (preserve pid) — see [Exit on disconnect](omarchy-prompt.md#exit-on-disconnect).
 
 ## Fail-closed authorization
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared sudo/doas -> pkexec translation vectors. Every rewrite keeps the caller's working directory (--keep-cwd): pkexec otherwise runs in the target user's home, so `sudo rm -rf build` would delete /root/build. Every translator (bb-auth-agent's argv- and string-level forms, pi extension, opencode plugin) is tested against these rows; rewrite null means the command must run unchanged. See lat.md/agent-intent.md#Escalation translation.",
+  "_comment": "Shared sudo/doas -> pkexec translation vectors. Every rewrite keeps the caller's working directory (--keep-cwd): pkexec otherwise runs in the target user's home, so `sudo rm -rf build` would delete /root/build. Every translator (bb-auth-agent's argv- and string-level forms, pi extension, opencode plugin) is tested against these rows; rewrite null means the command must run unchanged. See docs/design/agent-intent.md.",
   "rows": [
     {"command": "sudo pacman -Syu", "rewrite": "pkexec --keep-cwd pacman -Syu"},
     {"command": "doas id", "rewrite": "pkexec --keep-cwd id"},

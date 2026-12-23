@@ -180,7 +180,6 @@ JSON mode:  --json '{"argv": ["sudo","make","install"], "reason": "why"}'
 
     } // namespace
 
-    // @lat: [[agent-intent#PATH shim channel]]
     int runShim(const QString &tool, const QStringList &args) {
         const QString     agent = detectAgentAncestor();
         const Translation t     = agent.isEmpty() ? Translation{} : translateArgv(tool, args);
@@ -195,7 +194,6 @@ JSON mode:  --json '{"argv": ["sudo","make","install"], "reason": "why"}'
         execReal(tool, args);
     }
 
-    // @lat: [[agent-intent#Agent CLI channel]]
     int runAisudo(const QStringList &argv) {
         QString     reason, agentOverride, jsonInput;
         bool        haveJson = false, dryRun = false;

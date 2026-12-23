@@ -322,7 +322,6 @@ class ShimCase(unittest.TestCase):
         self.assertIn("probe", self.dry_run(["sudo", "-n"])["note"])
         self.assertEqual(self.dry_run(["sudo", "cmd", "-n", "x"])["exec"], ["pkexec", "--keep-cwd", "cmd", "-n", "x"])
 
-    # @lat: [[tests#Agent handoff#Shared translation vectors]]
     def test_shared_translation_vectors(self):
         with open(FIXTURE) as f:
             rows = json.load(f)["rows"]

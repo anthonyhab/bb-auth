@@ -21,13 +21,13 @@ An AI agent's `sudo`/`pkexec` escalation used to look identical to the user's ow
 
 - Coverage: Claude/Devin/Codex via `PreToolUse` (`Bash`/`exec`/`exec_command`), Gemini via `BeforeTool` (`run_shell_command`). opencode and pi get a native plugin/extension instead (same declare + rewrite contract); hookless harnesses keep the PATH shim.
 - Harness is auto-detected from the payload: codex reuses Claude's `tool_name` shape but adds a `turn_id` discriminator (unified exec may surface as `exec_command`/`matcher_aliases: ["Bash"]`); others key on `tool_name` (`Bash`/`exec`/`run_shell_command`). The rewrite envelope differs per harness (`updatedInput` merge — codex requires `permissionDecision: "allow"` beside it — vs Gemini's `hookSpecificOutput.tool_input`). Unknown tools still declare but never rewrite.
-- The rewrite is **gated on a daemon `ok` reply** — an unreachable daemon leaves the command on its original auth path, since `pkexec` with no supervising agent can hard-fail where `sudo` would have worked — and on a polkit challenge ([[agent-intent#Challenge-gated approval]]).
+- The rewrite is **gated on a daemon `ok` reply** — an unreachable daemon leaves the command on its original auth path, since `pkexec` with no supervising agent can hard-fail where `sudo` would have worked — and on a polkit challenge ([Challenge-gated approval](#challenge-gated-approval)).
 - Declaration triggers only on a privileged *leading* token — `cat sudo.conf` must not clobber a real pending reason under latest-wins correlation.
 - Claude Code's matcher is **`if`-gated** (`if: "Bash(sudo *)"`/`pkexec`/`doas` permission-rule syntax) so the process spawns only on actual escalations; Devin/Gemini matchers are tool-name regexes, so the hook self-filters privileged prefixes in ~1 ms. This is the load-bearing performance decision.
 - A real rationale reaches the prompt only when the harness exposes `transcript_path` (Claude; Devin is Claude-format compatible; codex sends it too) or live session state (pi's `ctx.sessionManager`); other harnesses declare `(no rationale captured)`.
 - An MCP variant was built and **deleted**: same declaration for a Claude-Code-only setup with more moving parts. The shim now covers hookless agents environmentally.
-- Source: `integrations/agent/Hook.cpp` (one mode of [[agent-intent#Agent binary]]), `integrations/opencode/bb-auth-plugin.js`, `integrations/pi/bb-auth-extension.ts`.
-- Wired by [[agent-intent#Harness installer]]; hand-pasted README JSON left the channel dormant in practice.
+- Source: `integrations/agent/Hook.cpp` (one mode of [Agent binary](#agent-binary)), `integrations/opencode/bb-auth-plugin.js`, `integrations/pi/bb-auth-extension.ts`.
+- Wired by [Harness installer](#harness-installer); hand-pasted README JSON left the channel dormant in practice.
 
 ## Challenge-gated approval
 
@@ -71,7 +71,7 @@ For Claude Code only (no `turn_id`), the hook also handles `PostToolUse`/`PostTo
 
 ## Agent CLI channel
 
-`aisudo` (`integrations/agent/Aisudo.cpp`) is the voluntary channel for harnesses without a hook: the agent runs `aisudo CMD`, which declares intent, applies the shared [[agent-intent#Escalation translation]] rules, and execs the command.
+`aisudo` (`integrations/agent/Aisudo.cpp`) is the voluntary channel for harnesses without a hook: the agent runs `aisudo CMD`, which declares intent, applies the shared [Escalation translation](#escalation-translation) rules, and execs the command.
 
 - The name is the verb: a bare `aisudo CMD` normalizes to `sudo CMD`; an explicit `sudo`/`doas`/`pkexec` launcher inside the command is accepted and absorbed. `-r`/`--reason` is optional and defaults to the command string; `--json` takes a structured object (inline or `-` on stdin); `--dry-run` prints the resolved plan without daemon contact or exec.
 - Agent identity is auto-detected by walking same-uid PPID ancestry with the daemon's own detector (`src/common/ProcAgent.cpp`) — one alias table, not a mirrored copy.
@@ -82,7 +82,7 @@ For Claude Code only (no `turn_id`), the hook also handles `PostToolUse`/`PostTo
 
 `aisudo` doubles as `sudo`/`doas`/`pkexec` via argv0 dispatch, installed as symlinks under `<libexec>/bb-auth-shims/` — the environmental channel that needs no agent cooperation at all, just a PATH prepend.
 
-- Activation gates on the same ancestry detection: under a recognized agent it declares a fixed generic reason (`channel="shim"`, argv only in the audit-only `command` field) and applies the [[agent-intent#Escalation translation]] rules to `sudo CMD`/`doas CMD`; under humans it execs the real binary verbatim (PATH scan skipping self).
+- Activation gates on the same ancestry detection: under a recognized agent it declares a fixed generic reason (`channel="shim"`, argv only in the audit-only `command` field) and applies the [Escalation translation](#escalation-translation) rules to `sudo CMD`/`doas CMD`; under humans it execs the real binary verbatim (PATH scan skipping self).
 - Passthrough never declares — latest-wins correlation means a passthrough declare would clobber a real reason set moments earlier by the CLI/hook.
 - Daemon unreachable → passthrough rather than rewrite: a dead daemon would leave pkexec with no agent to authorize against, so keeping `sudo` on its own path beats forced supervision.
 - Residual limits: absolute-path calls and non-PATH exec bypass it; it is supervision UX, not a security boundary.
@@ -101,7 +101,7 @@ For Claude Code only (no `turn_id`), the hook also handles `PostToolUse`/`PostTo
 
 The hook rewrites a *clean leading* `sudo CMD`/`doas CMD` into `pkexec CMD` via the harness's input-merge channel, routing the escalation through bb-auth's supervised, attributed polkit prompt.
 
-- Shares the [[agent-intent#Escalation translation]] subset: `-n`/`--non-interactive` drops, `-u`/`--user` maps to `pkexec --user`, `--` ends options; other options, env assignments, and shell metacharacters (`|`, `&&`, `;`, redirects, subshells, substitution) decline — pkexec's flags and minimal env differ from sudo's and mis-rewriting could change behaviour.
+- Shares the [Escalation translation](#escalation-translation) subset: `-n`/`--non-interactive` drops, `-u`/`--user` maps to `pkexec --user`, `--` ends options; other options, env assignments, and shell metacharacters (`|`, `&&`, `;`, redirects, subshells, substitution) decline — pkexec's flags and minimal env differ from sudo's and mis-rewriting could change behaviour.
 - Declined commands run unchanged, still with intent declared; the rewrite is surfaced via `permissionDecisionReason`, never silent.
 - The envelope carries the full original `tool_input` with only `command` swapped: Claude replaces the whole input, so sending `{command}` alone silently dropped `timeout`/`run_in_background`.
 
@@ -111,8 +111,8 @@ The production prompt renders, for agent requests only: agent glyph + resolved r
 
 - An agent request with **no declared reason** renders an explicit `No reason declared by the agent.` line — a missing reason reads as a signal, not an absence (`PromptDisplayModel::agentRequestor` drives the state).
 - The band **never** shows the declared `command`: correlation is by ancestry, not command match, so the string can diverge from what polkit actually authorizes — rendering it would manufacture false confidence.
-- What is authorized stays with polkit's own message; the band lives in the prompt layer ([[architecture#Fallback UI]] `prompt/` extractors).
-- The command a prompt *may* show is `context.request.argv` ([[agent-intent#Verified request facts]]): what pkexec itself reported, verified against its argv. The Omarchy prompt (`habibe.bb-auth` in omarchy-plugins) builds its per-command preview from that and runs its probes as the user; the declared `command` stays unshown.
+- What is authorized stays with polkit's own message; the band lives in the prompt layer ([Fallback UI](architecture.md#fallback-ui) `prompt/` extractors).
+- The command a prompt *may* show is `context.request.argv` ([Verified request facts](#verified-request-facts)): what pkexec itself reported, verified against its argv. The Omarchy prompt (`habibe.bb-auth` in omarchy-plugins) builds its per-command preview from that and runs its probes as the user; the declared `command` stays unshown.
 
 ## Display-only trust boundary
 

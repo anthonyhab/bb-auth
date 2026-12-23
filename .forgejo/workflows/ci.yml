@@ -18,13 +18,10 @@ jobs:
       image: archlinux:base-devel
     steps:
       - name: Install toolchain
-        # nodejs runs the checkout action and the opencode/pi plugin tests;
-        # lat.md and openspec are pinned to the versions the repo was
-        # authored with.
+        # nodejs runs the checkout action and the opencode/pi plugin tests.
         run: |
           pacman -Syu --noconfirm --needed git cmake qt6-base polkit-qt6 polkit \
             gcr-4 gnome-keyring json-glib python nodejs npm
-          npm install -g lat.md@0.12.2 @fission-ai/openspec@1.13.2
       - name: Checkout
         uses: https://code.forgejo.org/actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -38,8 +35,6 @@ jobs:
           chown -R builder: .
       - name: Local gate (build-check, build-core, install + daemon smoke)
         run: su builder -c 'STRICT_DAEMON_SMOKE=1 ./scripts/gate-local.sh'
-      - name: Docs integrity (lat.md links/code refs, openspec specs)
-        run: su builder -c 'lat check && openspec validate --all'
       - name: Provider template
         run: |
           su builder -c 'python -m py_compile examples/provider-template/provider.py &&

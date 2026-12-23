@@ -208,7 +208,6 @@ namespace bb {
         QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QLocalSocket::UnconnectedState, 2000);
     }
 
-    // @lat: [[tests#Daemon lifecycle#Live socket never hijacked]]
     void IpcContractTest::secondStart_onLiveSocket_failsAndKeepsOriginal() {
         IpcContractFixture fixture;
         REQUIRE_LOCAL_SOCKET_LISTENING(fixture);
@@ -226,7 +225,6 @@ namespace bb {
         QCOMPARE(reply.value("type").toString(), QString("pong"));
     }
 
-    // @lat: [[tests#Daemon lifecycle#Stale socket reclaimed]]
     void IpcContractTest::start_onStaleSocketFile_succeeds() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());
@@ -245,7 +243,6 @@ namespace bb {
         server.stop();
     }
 
-    // @lat: [[tests#Daemon lifecycle#Unrelated files preserved]]
     void IpcContractTest::start_preservesUnrelatedFiles() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());
@@ -261,7 +258,6 @@ namespace bb {
         QCOMPARE(file.readAll(), QByteArray("keep"));
     }
 
-    // @lat: [[tests#Daemon lifecycle#Concurrent starts have one winner]]
     void IpcContractTest::concurrentStart_onlyOneListener() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());

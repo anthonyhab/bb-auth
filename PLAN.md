@@ -138,7 +138,7 @@ through the supervised prompt, and wired by default rather than by hand.
 
 Tasks:
 
-- [x] Intent declaration + attribution band (ADR 0003, `lat.md/agent-intent.md`).
+- [x] Intent declaration + attribution band (ADR 0003, `docs/design/agent-intent.md`).
 - [x] Harness hooks for Claude Code, Codex, Devin, Gemini; opencode/pi plugins; PATH shims; `aisudo`.
 - [x] Challenge-gated harness "allow": rewrite only when polkit will prompt (`pkcheck`).
 - [x] Handoff context for the model + Claude Code post-run annotation (`classifierContext`, 126/127 decline guidance).

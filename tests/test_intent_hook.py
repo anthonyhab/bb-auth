@@ -299,7 +299,6 @@ class HookCase(unittest.TestCase):
                        if proc.stdout.strip() else None)
                 self.assertEqual(got, row["rewrite"])
 
-    # @lat: [[tests#Agent handoff#Silent polkit authorization keeps the harness gate]]
     def test_no_challenge_keeps_harness_gate(self):
         # A polkit YES rule (pkcheck 0), a denial (1), or an error must not get
         # a harness "allow": nothing would stop the command at polkit.
@@ -341,7 +340,6 @@ class HookCase(unittest.TestCase):
         self.assertIn("bb-auth", hook["additionalContext"])
         self.assertIn("126", hook["additionalContext"])
 
-    # @lat: [[tests#Agent handoff#Post-run annotation]]
     def test_post_events_annotate_without_declaring(self):
         base = {"tool_name": "Bash", "tool_input": {"command": "pkexec pacman -Syu"}}
         ok = self.invoke({**base, "hook_event_name": "PostToolUse",

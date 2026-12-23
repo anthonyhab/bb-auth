@@ -129,7 +129,6 @@ namespace bb::agent {
         return reply.value(QStringLiteral("type")).toString() == QStringLiteral("pong");
     }
 
-    // @lat: [[agent-intent#Challenge-gated approval]]
     int pkcheckExec() {
         std::vector<std::string> args{"pkcheck", "--action-id", "org.freedesktop.policykit.exec",
                                       "--process", std::to_string(::getpid())};
